@@ -51,8 +51,8 @@ namespace DataObjects
             double y = 40;
             double leftMargin = 40;
 
-            gfx.DrawString("Конструктор салата — отчёт", fontTitle, XBrushes.DarkSlateGray,
-                new XRect(0, y, page.Width.Point, 30), XStringFormats.TopCenter);
+            gfx.DrawString("Отчёт по салату", fontTitle, XBrushes.DarkSlateGray,
+               new XRect(0, y, page.Width.Point, 30), XStringFormats.TopCenter);
             y += 40;
 
             gfx.DrawString($"Дата: {DateTime.Now:dd.MM.yyyy HH:mm}", fontRegular, XBrushes.Gray, leftMargin, y);

@@ -27,6 +27,7 @@ namespace SaladMakerGUI
         private ModernButton _btnRemove;
         private ModernButton _btnClear;
         private ModernButton _btnSave;
+        private ModernButton _btnSavePdf;
 
         private Label _lblSort;
         private ComboBox _cmbSortBy;
@@ -46,7 +47,6 @@ namespace SaladMakerGUI
                      ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.AllPaintingInWmPaint, true);
 
-            // Если рядом с exe лежит background.jpg — используем как фон
             string bgPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "background.jpg");
             if (File.Exists(bgPath))
             {
@@ -65,14 +65,12 @@ namespace SaladMakerGUI
                 this.ActiveControl = null;
             };
         }
-
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
             LayoutControls();
             Invalidate();
         }
-
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -114,7 +112,6 @@ namespace SaladMakerGUI
             using var titleFont = new Font("Segoe UI", 16f, FontStyle.Bold);
             g.DrawString("Шеф-повар", titleFont, Brushes.White, 32, 26);
         }
-
         private void InitializeLayout()
         {
             Text = "Шеф-повар";
@@ -153,7 +150,6 @@ namespace SaladMakerGUI
 
             _grpCatalog.Controls.AddRange(new Control[] { _treeCatalog, _lblGrams, _numGrams, _btnAdd });
 
-            // 2. Салат
             _grpSalad = new CardGroupBox
             {
                 Text = "2. Состав салата и калорийность",
@@ -215,15 +211,24 @@ namespace SaladMakerGUI
 
             _btnSave = new ModernButton
             {
-                Text = "Сохранить рецепт в файл (.txt)",
+                Text = "Сохранить (.txt)",
                 Location = new Point(12, 506),
-                Size = new Size(336, 32)
+                Size = new Size(162, 32)
             };
             _btnSave.Click += BtnSave_Click;
 
-            _grpSalad.Controls.AddRange(new Control[] { _listSalad, _lblSummary, _lblExtremes, _btnRemove, _btnClear, _btnSave });
+            _btnSavePdf = new ModernButton
+            {
+                Text = "Сохранить (.pdf)",
+                Location = new Point(186, 506),
+                Size = new Size(162, 32),
+                NormalColor = Color.FromArgb(198, 40, 40),
+                HoverColor = Color.FromArgb(183, 28, 28),
+                PressColor = Color.FromArgb(136, 14, 79)
+            };
+            _btnSavePdf.Click += BtnSavePdf_Click;
 
-            // 3. Анализ
+            _grpSalad.Controls.AddRange(new Control[] { _listSalad, _lblSummary, _lblExtremes, _btnRemove, _btnClear, _btnSave, _btnSavePdf });
             _grpAnalysis = new CardGroupBox
             {
                 Text = "3. Сортировка и поиск овощей",
@@ -299,7 +304,6 @@ namespace SaladMakerGUI
 
             int height = Math.Max(450, ClientSize.Height - top - bottomMargin);
 
-            // Пропорционально распределяем ширину (в исходном 1100: 320, 360, 362)
             int extra = Math.Max(0, ClientSize.Width - 1100);
             int w1 = 320 + (int)(extra * 0.30);
             int w2 = 360 + (int)(extra * 0.35);
@@ -309,14 +313,12 @@ namespace SaladMakerGUI
             _grpSalad.Bounds = new Rectangle(sideMargin + w1 + gap, top, w2, height);
             _grpAnalysis.Bounds = new Rectangle(sideMargin + w1 + gap + w2 + gap, top, w3, height);
 
-            // 1. Каталог
             int innerW1 = _grpCatalog.Width - 24;
             _treeCatalog.Bounds = new Rectangle(12, 42, innerW1, Math.Max(120, _grpCatalog.Height - 125));
             _lblGrams.Location = new Point(12, _grpCatalog.Height - 72);
             _numGrams.Location = new Point(95, _grpCatalog.Height - 75);
             _btnAdd.Bounds = new Rectangle(12, _grpCatalog.Height - 42, innerW1, 32);
 
-            // 2. Салат
             int innerW2 = _grpSalad.Width - 24;
             _listSalad.Bounds = new Rectangle(12, 42, innerW2, Math.Max(120, _grpSalad.Height - 240));
             _lblSummary.Bounds = new Rectangle(12, _grpSalad.Height - 190, innerW2, 46);
@@ -325,9 +327,10 @@ namespace SaladMakerGUI
             int halfBtn = (innerW2 - 12) / 2;
             _btnRemove.Bounds = new Rectangle(12, _grpSalad.Height - 85, halfBtn, 32);
             _btnClear.Bounds = new Rectangle(12 + halfBtn + 12, _grpSalad.Height - 85, halfBtn, 32);
-            _btnSave.Bounds = new Rectangle(12, _grpSalad.Height - 44, innerW2, 32);
+            int halfBtnSave = (innerW2 - 12) / 2;
+            _btnSave.Bounds = new Rectangle(12, _grpSalad.Height - 44, halfBtnSave, 32);
+            _btnSavePdf.Bounds = new Rectangle(12 + halfBtnSave + 12, _grpSalad.Height - 44, halfBtnSave, 32);
 
-            // 3. Анализ
             int innerW3 = _grpAnalysis.Width - 24;
             _cmbSortBy.Bounds = new Rectangle(12, 62, Math.Max(100, innerW3 - 128), 25);
             _chkDescending.Location = new Point(_grpAnalysis.Width - 125, 64);
@@ -480,7 +483,24 @@ namespace SaladMakerGUI
                 }
             }
         }
-
+        private void BtnSavePdf_Click(object sender, EventArgs e)
+        {
+            using (var sfd = new SaveFileDialog { Filter = "PDF-файл (*.pdf)|*.pdf", FileName = "SaladRecipe.pdf" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        _service.ExportSaladToPdf(sfd.FileName);
+                        MessageBox.Show("Отчёт PDF успешно сохранён!", "Экспорт завершён", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Не удалось сохранить PDF: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
         internal static GraphicsPath RoundedRect(Rectangle bounds, int radius)
         {
             int diameter = radius * 2;

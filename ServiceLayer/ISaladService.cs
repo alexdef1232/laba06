@@ -17,5 +17,6 @@ namespace ServiceLayer
         SaladItem GetLowestCalorieItem();
         SaladItem GetHighestCalorieItem();
         void ExportSaladToFile(string filePath);
+        void ExportSaladToPdf(string filePath);
     }
 }

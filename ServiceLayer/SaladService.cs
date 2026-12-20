@@ -67,5 +67,9 @@ namespace ServiceLayer
         {
             _saladDao.SaveSaladReport(_currentSalad, filePath);
         }
+        public void ExportSaladToPdf(string filePath)
+        {
+            _saladDao.SaveSaladPdfReport(_currentSalad, filePath);
+        }
     }
 }
