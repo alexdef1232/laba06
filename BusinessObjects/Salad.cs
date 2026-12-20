@@ -24,6 +24,8 @@ namespace BusinessObjects
             if (existing != null)
             {
                 existing.Grams += grams;
+                if (!existing.IsValid())
+                    throw new ArgumentException(string.Join("; ", existing.Errors));
             }
             else
             {

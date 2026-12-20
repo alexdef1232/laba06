@@ -419,6 +419,7 @@ namespace SaladMakerGUI
             if (_listSalad.SelectedIndex >= 0)
             {
                 _service.RemoveIngredientAt(_listSalad.SelectedIndex);
+                _listVegetablesResult.Items.Clear();
                 RefreshSaladView();
             }
         }
